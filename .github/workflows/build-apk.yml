@@ -1,0 +1,40 @@
+name: Build Career Compass APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "career_compass_flutter/**"
+      - ".github/workflows/build-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android project files
+        working-directory: career_compass_flutter
+        run: flutter create . --platforms=android --org com.channamsetty.careercompass --project-name career_compass_flutter
+
+      - name: Get dependencies
+        working-directory: career_compass_flutter
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: career_compass_flutter
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: career-compass-release-apk
+          path: career_compass_flutter/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
